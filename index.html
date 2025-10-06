@@ -1,0 +1,471 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>猪妞--加强版</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .bg-layer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: #2d0b2c;
+            background-image: 
+                radial-gradient(rgba(255, 105, 180, 0.15) 1px, transparent 1px),
+                linear-gradient(45deg, rgba(255, 105, 180, 0.05) 25%, transparent 25%);
+            background-size: 30px 30px, 60px 60px;
+            z-index: -2;
+            overflow: hidden;
+        }
+        .bg-layer::after {
+            content: "";
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(to right, transparent, rgba(255, 105, 180, 0.08), transparent);
+            transform: rotate(30deg);
+            animation: bgGlow 15s linear infinite;
+        }
+        @keyframes bgGlow {
+            0% { transform: rotate(30deg) translateX(-100%); }
+            100% { transform: rotate(极deg) translateX(100%); }
+        }
+
+        .opening-animate {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(135deg, #ff69b4, #1a1a2e, #ff69b4);
+            background-size: 400% 400%;
+            animation: openingFlow 3s ease-in-out forwards, openingFade 1s ease-out 3s forwards;
+            z-index: 999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #fff;
+        }
+        @keyframes openingFlow {
+            0% { background-position: 0% 50%; }
+            100% { background-position: 100% 50%; }
+        }
+        @keyframes openingFade {
+            0% { opacity: 1; transform: scale(1); }
+            100% { opacity: 0; transform: scale(1.1); visibility: hidden; }
+        }
+        
+        .opening-img {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 0 30px rgba(255, 105, 180, 0.6);
+            margin-bottom: 20px;
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { box-shadow: 0 0 10px rgba(255, 105, 180, 0.6); }
+            50% { box-shadow: 0 0 30px rgba(255, 105, 180, 0.9); }
+            100% { box-shadow: 0 0 10px rgba(255, 105, 180, 0.6); }
+        }
+        
+        .opening-text {
+            font-size: 36px;
+            font-weight: 300;
+            letter-spacing: 4px;
+            text-shadow: 0 0 20px rgba(255, 105, 180, 0.5);
+        }
+
+        #navPage {
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            color: #f8f9fa;
+        }
+        .nav-title {
+            font-size: 28px;
+            color: #ff85a2;
+            margin-bottom: 30px;
+            text-shadow: 0 0 8px rgba(255, 105, 180, 0.3);
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .nav-btn {
+            padding: 18px 36px;
+            font-size: 20px;
+            font-weight: 400;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #ff85a2, #ff4d75);
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            box-shadow: 0 6px 16px rgba(255, 77, 117, 0.3);
+        }
+        .nav-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(255, 77, 117, 0.45);
+            background: linear-gradient(135deg, #ff6b91, #ff3366);
+        }
+
+        #homeSubBtns {
+            display: none;
+            margin-top: 10px;
+        }
+        .home-sub-btn {
+            padding: 15px 30px;
+            font-size: 18px;
+            border: none;
+            border-radius: 40px;
+            background: linear-gradient(135deg, #ffb6c1, #ff6984);
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(255, 105, 180, 0.2);
+        }
+        .home-sub-btn:hover {
+            background: linear-gradient(135deg, #ff9aa2, #ff4d6d);
+            transform: translateY(-2px);
+        }
+
+        .content-page {
+            display: none;
+            height: 100vh;
+            overflow-y: auto;
+            padding: 40px 20px;
+            color: #f8f9fa;
+        }
+        .content-page.active {
+            display: block;
+            animation: pageEnter 0.6s ease-out;
+        }
+        @keyframes pageEnter {
+            0% { opacity: 0; transform: scale(0.95); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .content-card {
+            max-width: 800px;
+            margin: 0 auto 30px;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .content-title {
+            text-align: center;
+            font-size: 26px;
+            margin-bottom: 25px;
+            color: #ff85a2;
+            text-shadow: 0 0 8px rgba(255, 105, 180, 0.3);
+        }
+
+        .img-container {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .img-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s ease;
+        }
+        .img-container img:hover {
+            transform: scale(1.03);
+        }
+
+        .content-card p {
+            line-height: 1.8;
+            margin-bottom: 15px;
+            text-indent: 2em;
+        }
+        .content-card ul {
+            padding-left: 2em;
+            margin-bottom: 20px;
+        }
+        .content-card li {
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+        .media-container {
+            text-align: center;
+            margin: 25px 0;
+        }
+        .media-container video, .media-container audio {
+            max-width: 100%;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .disclaimer {
+            font-size: 14px;
+            color: #d1d1d1;
+            margin-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            padding-top: 10px;
+        }
+
+        .back-btn {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            padding: 12px 24px;
+            font-size: 16px;
+            border: none;
+            border-radius: 40px;
+            background: rgba(255, 105, 180, 0.2);
+            color: #fff;
+            cursor: pointer;
+            transition: all 0.3极 ease;
+            z-index: 99;
+        }
+        .back-btn:hover {
+            background: rgba(255, 105, 180, 0.4);
+            transform: translateX(2px);
+        }
+        
+        .home-btn-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-layer"></div>
+    <div class="opening-animate">
+        <img src="https://i.imgs.ovh/2025/10/01/78dpCe.jpeg" alt="猪妞照片" class="opening-img">
+        <div class="opening-text">猪妞—加强版</div>
+    </div>
+
+    <div id="navPage">
+        <h1 class="nav-title">猪妞系列导航</h1>
+        
+        <div class="home-btn-container">
+            <div class="btn-group">
+                <button class="nav-btn" id="homeMainBtn">首页（点击展开子菜单）</button>
+            </div>
+            <div class="btn-group" id="homeSubBtns">
+                <button class="home-sub-btn" data-page="academy">猪妞学院</button>
+                <button class="home-sub-btn" data-page="alliance">猪妞联盟</button>
+                <button class="home-sub-btn" data-page="introduction">猪妞介绍</button>
+            </div>
+        </div>
+        
+        <div class="btn-group">
+            <button class="nav-btn" data-page="become">怎么成为猪妞</button>
+            <button class="nav-btn" data-page="contact">联系方式</button>
+        </div>
+    </div>
+
+    <div id="academy" class="content-page">
+        <button class="back-btn">返回首页</button>
+        <div class="content-card">
+            <h2 class="content-title">猪妞学院</h2>
+            <div class="img-container">
+                <img src="https://i.imgs.ovh/2025/10/01/78dpCe.jpeg" alt="猪妞学院形象图" width="120" height="120">
+            </div>
+            <h2 class="content-title">招生要求</h2>
+            <ul>
+                <li>体重超过91吨</li>
+                <li>火鸡至少能吃10碗</li>
+                <li>会说"仙女下凡"</li>
+            </ul>
+            <h2 class="content-title">学院介绍视频</h2>
+            <div class="media-container">
+                <video src="4420397.mp4" controls></video>
+            </div>
+            <p>猪妞学院是2025年专为"猪妞"群体创建的校园平台。考虑到暑假期间大量猪妞加入猪妞联盟，开学后需回归传统校园，为解决这一矛盾，学院将全国的猪妞集中到同一校园。</p>
+            <h2 class="content-title">猪妞爱歌</h2>
+            <div class="media-container">
+                <audio src="I'd Rather Sleep - Kero Kero Bonito&Douglas Lobban&Sarah Perry.mp3" controls>您的浏览器不支持音频播放，请更新浏览器版本</audio>
+            </div>
+            <h2 class="content-title">报名说明</h2>
+            <p>若未达到上述招生要求，将无法完成报名。</p>
+            <div class="disclaimer">
+                <p>1. 此网页为娱乐虚构内容，未内涵任何真实人物或群体</p>
+                <p>2. 所有图片、音频、视频均为网络资源，若侵权请联系删除</p>
+                <p>3. 内容纯属趣味创作，切勿过度解读或脑补上身至人生攻击</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="alliance" class="content-page">
+        <button class="back-btn">返回首页</button>
+        <div class="content-card">
+            <h2 class="content-title">猪妞联盟</h2>
+            <div class="img-container">
+                <img src="https://i.imgs.ovh/2025/10/01/78dpCe.jpeg" alt="猪妞联盟形象图" width="120" height="120">
+            </div>
+            <h2 class="content-title">加入条件</h2>
+            <ul>
+                <li>体重超过9178吨</li>
+                <li>会说"仙女下凡"</li>
+                <li>火鸡面能吃至少20碗</li>
+            </ul>
+            <h2 class="content-title">联盟宣传视频</h2>
+            <div class="media-container">
+                <video src="1591248453.mp4" controls>您的浏览器不支持视频播放，请更新浏览器版本</video>
+            </div>
+            <h2 class="content-title">联盟简介</h2>
+            <p>猪妞联盟创建于2025年，是"猪妞"群体的专属社群组织。因成员多为学生，开学后需专注学业，联盟暂时进入"瓦解"状态，计划于寒假期间重新集结，开展更多趣味活动。</p>
+            <h2 class="content-title">猪妞爱歌</h2>
+            <div class="media-container">
+                <audio src="I'd Rather Sleep - Kero Kero Bonito&Douglas Lobban&Sarah Perry.mp3" controls>您的浏览器不支持音频播放，请更新浏览器版本</audio>
+            </div>
+            <div class="disclaimer">
+                <p>1. 此网页为娱乐虚构内容，未内涵任何真实人物或群体</p>
+                <p>2. 所有图片、音频、视频均为网络资源，若侵权请联系删除</p>
+                <p>3. 内容纯属趣味创作，切勿过度解读或脑补上身至人生攻击</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="introduction" class="content-page">
+        <button class="back-btn">返回首页</button>
+        <div class="content-card">
+            <h2 class="content-title">猪妞介绍</h2>
+            <div class="img-container">
+                <img src="https://i.imgs.ovh/2025/10/01/78dpCe.jpeg" alt="猪妞形象图" width="300" height="250">
+            </div>
+            <h2 class="content-title">猪妞语录</h2>
+            <ul>
+                <li>"仙女下凡"</li>
+                <li>"哇哦不错哟"</li>
+                <li>"可爱的我又出现啦"</li>
+                <li>"哇哦，不错哟"</li>
+                <li>口号"仙女下凡，红包来啦"</li>
+            </ul>
+            <h2 class="content-title">猪妞形象</h2>
+            <p>猪妞是2025年网络流行文化中的虚拟形象，以其可爱、幽默、夸张的风格受到喜爱。猪妞形象通常表现为圆润可爱、充满活力，常以粉色系装扮出现，象征快乐与无忧无虑的生活态度。</p>
+            <div class="disclaimer">
+                <p>1. 此网页为娱乐虚构内容，未内涵任何真实人物或群体</p>
+                <p>2. 所有图片、音频、视频均为网络资源，若侵权请联系删除</p>
+                <p>3. 内容纯属趣味创作，切勿过度解读或脑补上身至人生攻击</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="become" class="content-page">
+        <button class="back-btn">返回首页</button>
+        <div class="content-card">
+            <h2 class="content-title">怎么成为猪妞</h2>
+            <div class="img-container">
+                <img src="https://i.imgs.ovh/2025/10/01/78dpCe.jpeg" alt="成为猪妞指南" width="200" height="200">
+            </div>
+            <h2 class="content-title">成为猪妞的步骤</h2>
+            <ul>
+                <li>第一步：把发财了改成红包来啦</li>
+                <li>第二步：把我来了改成仙女下凡</li>
+                <li>第三步：把厉害改成不错哟</li>
+                <li>仅为部分教学</li>
+            </ul>
+            <h2 class="content-title">猪妞特质</h2>
+            <p>猪妞不仅是一个称呼，更代表一种生活态度：乐观、幽默、可爱、自信。成为猪妞的关键在于展现真实的自我，享受生活的乐趣。</p>
+            <div class="disclaimer">
+                <p>1. 此网页为娱乐虚构内容，未内涵任何真实人物或群体</p>
+                <p>2. 所有图片、音频、视频均为网络资源，若侵权请联系删除</p>
+                <p>3. 内容纯属趣味创作，切勿过度解读或脑补上身至人生攻击</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="contact" class="content-page">
+        <button class="back-btn">返回首页</button>
+        <div class="content-card">
+            <h2 class极content-title">联系方式</h2>
+            <div class="img-container">
+                <img src="https://i.imgs.ovh/2025/10/01/78dpCe.jpeg" alt="猪妞联系方式" width="200" height="200">
+            </div>
+            <h2 class="content-title">官方联系方式</h2>
+            <ul>
+                <li>官方邮箱：无</li>
+                <li>社交媒体：无</li>
+            </ul>
+            <div class="disclaimer">
+                <p>1. 此网页为娱乐虚构内容，未内涵任何真实人物或群体</p>
+                <p>2. 所有图片、音频、视频均为网络资源，若侵权请联系删除</p>
+                <p>3. 内容纯属趣味创作，切勿过度解读或脑补上身至人生攻击</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const homeMainBtn = document.getElementById('homeMainBtn');
+            const homeSubBtns = document.getElementById('homeSubBtns');
+            
+            homeMainBtn.addEventListener('click', function() {
+                if (homeSubBtns.style.display === 'flex') {
+                    homeSubBtns.style.display = 'none';
+                } else {
+                    homeSubBtns.style.display = 'flex';
+                }
+            });
+            
+            const navButtons = document.querySelectorAll('.nav-btn, .home-sub-btn');
+            const contentPages = document.querySelectorAll('.content-page');
+            const navPage = document.getElementById('navPage');
+            
+            navButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const targetPage = this.getAttribute('data-page');
+                    
+                    contentPages.forEach(page => {
+                        page.classList.remove('active');
+                    });
+                    
+                    if (targetPage) {
+                        const targetContent = document.getElementById(targetPage);
+                        if (targetContent) {
+                            targetContent.classList.add('active');
+                            navPage.style.display = 'none';
+                        }
+                    }
+                });
+            });
+            
+            const backButtons = document.querySelectorAll('.back-btn');
+            backButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    contentPages.forEach(page => {
+                        page.classList.remove('active');
+                    });
+                    
+                    navPage.style.display = 'flex';
+                    homeSubBtns.style.display = 'none';
+                });
+            });
+        });
+    </script>
+</body>
+</html>
